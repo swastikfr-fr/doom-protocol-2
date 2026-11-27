@@ -1,0 +1,21 @@
+{
+  "name": "the-doom-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An immersive Doctor Doom conversational experience.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@google/genai": "^2.3.0",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

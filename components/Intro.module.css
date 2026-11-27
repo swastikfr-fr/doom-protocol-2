@@ -1,0 +1,1104 @@
+/* ───────── THE DOOM PROTOCOL: cinematic intro ─────────
+   Visual language: black-and-white comic print.
+   Ink black, bone paper, verdigris tint. Every cut is hard (no easing between
+   panels), because the picture follows the sound's hits. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+  isolation: isolate;
+  transition: opacity 0.6s ease;
+}
+.leaving {
+  opacity: 0;
+}
+.reduced.leaving {
+  transition-duration: 0.2s;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Static print grain over everything (no animation). */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ───────── Gate ───────── */
+
+.gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 42%, #0e1613 0%, var(--ink) 62%);
+}
+.gateTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 2.4vw, 1.5rem);
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  text-transform: uppercase;
+  color: var(--steel);
+}
+.gateActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(20rem, 100%);
+}
+.gatePrimary,
+.gateSecondary {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.95em 1.4em;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.gatePrimary {
+  background: var(--bone);
+  color: var(--ink);
+  border: 1px solid var(--bone);
+}
+.gatePrimary:hover {
+  background: #fff;
+}
+.gateSecondary {
+  background: transparent;
+  color: var(--steel);
+  border: 1px solid rgba(185, 192, 187, 0.35);
+}
+.gateSecondary:hover {
+  border-color: var(--steel);
+  color: var(--bone);
+}
+.gateCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--steel);
+  cursor: pointer;
+}
+.gateCheck input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--verdigris);
+}
+.gateNote {
+  margin: 0;
+  max-width: 28rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--steel-dim);
+}
+
+/* ───────── Panels ───────── */
+
+.panel {
+  position: absolute;
+  z-index: 3;
+}
+.panelClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #8ea79a; /* verdigris paper: highlights of the print */
+  isolation: isolate;
+}
+.panelImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.45) brightness(0.92);
+  user-select: none;
+}
+.halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background-image: radial-gradient(circle at 50% 50%, rgba(8, 12, 10, 0.75) 0 26%, transparent 29%);
+  background-size: 5px 5px;
+}
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 38% 26% at 50% 34%, rgba(95, 200, 150, 0.85), rgba(95, 200, 150, 0) 70%);
+  animation: glowUp 1.1s ease-out both;
+}
+.outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.outline polygon {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+}
+
+.shard {
+  z-index: 4;
+  animation: slamIn 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.inset {
+  z-index: 5;
+  animation: slamIn 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.reduced .shard,
+.reduced .inset {
+  animation: none;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 82% 82%;
+  transition: transform 2.4s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.pagePush {
+  transform: scale(1.12);
+}
+.pageGhost {
+  opacity: 0.13;
+  filter: saturate(0.6) brightness(0.8);
+  transition: none;
+}
+.page .panel {
+  animation: slamIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.pageGhost .panel {
+  animation: none;
+}
+
+/* ───────── Hero ───────── */
+
+.hero {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+}
+.heroGhost {
+  opacity: 0.32;
+  transition: opacity 10s linear;
+}
+.heroFull {
+  opacity: 1;
+  transition: none;
+}
+.reduced.root .heroFull {
+  transition: opacity 0.8s ease;
+}
+.heroClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink-2);
+}
+.heroImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 38%;
+  transform-origin: 46% 36%;
+  transition: filter 0.5s ease;
+}
+.heroPush .heroImg {
+  transform: scale(1.09);
+  transition: transform 5s linear, filter 0.5s ease;
+}
+.heroDim .heroImg {
+  filter: brightness(0.5) saturate(0.9);
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, transparent 40%, rgba(5, 8, 7, 0.78) 100%);
+}
+
+/* ───────── Dialogue ───────── */
+
+.balloon {
+  position: absolute;
+  z-index: 8;
+  background: var(--bone);
+  color: var(--ink);
+  border: 0.07em solid var(--ink);
+  padding: 0.32em 0.62em 0.26em;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: clamp(1.7rem, 4.3vw, 4.1rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  box-shadow: 0.13em 0.13em 0 0 var(--verdigris-deep);
+  transform: skewX(-5deg) rotate(-1.2deg);
+  max-width: 33vw;
+}
+.balloon p {
+  margin: 0;
+}
+.balloon_a {
+  left: 4vw;
+  top: 13vh;
+}
+.balloon_b {
+  right: 4vw;
+  top: 21vh;
+  max-width: 28vw;
+  transform: skewX(-5deg) rotate(1.4deg);
+}
+.balloon_c {
+  left: 7vw;
+  bottom: 14vh;
+  font-size: clamp(2.6rem, 7.4vw, 7rem);
+  transform: skewX(-6deg) rotate(-2deg);
+}
+.word {
+  display: inline-block;
+  visibility: hidden;
+}
+.wordOn {
+  visibility: visible;
+  animation: wordPop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.reduced .wordOn {
+  animation: none;
+}
+
+/* ───────── DOOM ───────── */
+
+.doomWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  padding-bottom: 14vh;
+}
+.doom {
+  font-family: var(--font-impact);
+  font-size: min(32vw, 47vh);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+  -webkit-text-stroke: 0.028em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.04em 0.04em 0 var(--ink), 0.08em 0.08em 0 var(--verdigris-deep);
+  transform: rotate(-3deg) skewX(-4deg);
+  animation: doomSlam 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.reduced .doom {
+  animation: fadeIn 0.8s ease both;
+}
+
+.shake {
+  animation: shake 0.28s linear both;
+}
+.reduced.shake {
+  animation: none;
+}
+
+/* ───────── Impact frames ───────── */
+
+.band {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(var(--ang, 20deg), var(--ink) 0 2px, transparent 2px 10px),
+    var(--bone);
+  animation: flash 0.11s steps(2, end) both;
+}
+.band0 {
+  --ang: -24deg;
+  clip-path: polygon(0 60%, 100% 14%, 100% 32%, 0 78%);
+}
+.band1 {
+  --ang: 24deg;
+  clip-path: polygon(0 10%, 100% 56%, 100% 74%, 0 28%);
+}
+.band2 {
+  --ang: 66deg;
+  clip-path: polygon(22% 0, 40% 0, 80% 100%, 62% 100%);
+}
+.band3 {
+  --ang: -66deg;
+  clip-path: polygon(68% 0, 86% 0, 30% 100%, 12% 100%);
+}
+
+.full {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  background: var(--bone);
+  overflow: hidden;
+  animation: flashFull 0.14s steps(3, end) both;
+}
+.rays {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, var(--ink) 0deg 1.1deg, transparent 1.1deg 6.5deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent 12%, #000 58%);
+  mask-image: radial-gradient(circle at 50% 46%, transparent 12%, #000 58%);
+}
+.fullB .rays {
+  background: repeating-conic-gradient(from 3deg at 50% 46%, var(--ink) 0deg 0.9deg, transparent 0.9deg 4.5deg);
+}
+.fullImg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 94vh;
+  max-width: 96vw;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(6) brightness(1.08);
+  /* Dissolve the photograph's rectangle into the speed lines. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 56% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* ───────── Title + button ───────── */
+
+.titleBlock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7vh;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+.title,
+.subtitle {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.titleOn .title,
+.titleOn .subtitle {
+  opacity: 1;
+}
+.titleOn .subtitle {
+  transition-delay: 0.25s;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2.7vw, 2.5rem);
+  letter-spacing: 0.4em;
+  padding-left: 0.4em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+}
+.subtitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  color: var(--steel);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+.cta {
+  margin-top: 0.7rem;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.26em;
+  padding: 1em 2.4em 1em 2.66em;
+  text-transform: uppercase;
+  color: var(--bone);
+  background: rgba(8, 12, 10, 0.55);
+  border: 1px solid var(--bone);
+  border-radius: 1px;
+  cursor: pointer;
+  transition: opacity 0.6s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.ctaOn {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+}
+.cta:hover {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+/* ───────── Corner controls ───────── */
+
+.controls {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 40;
+  display: flex;
+  gap: 0.5rem;
+}
+.ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0 0.9rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  color: var(--bone);
+  background: rgba(8, 12, 10, 0.72);
+  border: 1px solid rgba(232, 227, 211, 0.4);
+  border-radius: 1px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ctrl:hover {
+  border-color: var(--bone);
+  background: rgba(8, 12, 10, 0.92);
+}
+.notice {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--steel);
+  background: rgba(8, 12, 10, 0.85);
+  border-left: 2px solid var(--gold);
+}
+
+.root button:focus-visible,
+.root input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ───────── Portrait ───────── */
+
+@media (max-aspect-ratio: 1/1) {
+  .balloon {
+    max-width: 78vw;
+    font-size: clamp(1.5rem, 7.4vw, 2.6rem);
+  }
+  .balloon_a {
+    left: 5vw;
+    top: 9vh;
+  }
+  .balloon_b {
+    right: 5vw;
+    top: 36vh;
+    max-width: 62vw;
+  }
+  .balloon_c {
+    left: 6vw;
+    bottom: 27vh;
+    font-size: clamp(2.4rem, 14vw, 4.6rem);
+  }
+  .doom {
+    font-size: min(36vw, 24vh);
+  }
+  .doomWrap {
+    padding-bottom: 18vh;
+  }
+  .titleBlock {
+    bottom: 5vh;
+  }
+  .title {
+    font-size: clamp(1rem, 5vw, 1.6rem);
+    letter-spacing: 0.3em;
+  }
+  .ctrl {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ───────── Keyframes ───────── */
+
+@keyframes slamIn {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes wordPop {
+  from {
+    transform: scale(1.35);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes doomSlam {
+  0% {
+    transform: rotate(-3deg) skewX(-4deg) scale(1.7);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-3deg) skewX(-4deg) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes flash {
+  0% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes flashFull {
+  0% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-9px, 5px);
+  }
+  30% {
+    transform: translate(8px, -6px);
+  }
+  45% {
+    transform: translate(-6px, -4px);
+  }
+  60% {
+    transform: translate(5px, 4px);
+  }
+  80% {
+    transform: translate(-2px, 2px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes glowUp {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .heroPush .heroImg,
+  .pagePush {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ───────── Replacement edit intro ───────── */
+.videoIntro {
+  background: #050807;
+}
+.introVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #050807;
+  transform-origin: 50% 55%;
+  transition: transform 2.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.videoVignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 7, 6, .35), transparent 28%, transparent 72%, rgba(4, 7, 6, .4)),
+    linear-gradient(0deg, rgba(4, 7, 6, .34), transparent 32%, rgba(4, 7, 6, .2));
+}
+.videoIntro .gate {
+  z-index: 10;
+  background: radial-gradient(ellipse at 50% 45%, rgba(14, 33, 26, .74), rgba(4, 7, 6, .96) 68%);
+  backdrop-filter: blur(3px);
+}
+.videoEyebrow {
+  margin: 0;
+  color: var(--verdigris-soft);
+  font-family: var(--font-sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .32em;
+}
+.videoIntro .gateTitle {
+  font-family: var(--font-impact);
+  font-size: clamp(2.6rem, 8vw, 7rem);
+  font-weight: 900;
+  letter-spacing: .045em;
+  line-height: .92;
+  color: var(--bone);
+  text-shadow: 5px 6px 0 rgba(28, 74, 59, .9), 0 0 45px rgba(47, 122, 98, .22);
+}
+.videoIntro .gateNote {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  letter-spacing: .06em;
+  color: rgba(232, 227, 211, .72);
+}
+.videoIntro .gatePrimary {
+  box-shadow: 5px 5px 0 var(--verdigris-deep);
+  letter-spacing: .16em;
+}
+.videoIntro .gateSecondary {
+  background: rgba(5, 8, 7, .42);
+}
+.videoIntro .controls {
+  z-index: 20;
+}
+.videoIntro .ctrl {
+  background: rgba(5, 8, 7, .72);
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 600px) {
+  .introVideo { object-fit: cover; }
+  .videoIntro .gate { gap: 1.5rem; }
+  .videoEyebrow { font-size: .62rem; letter-spacing: .2em; }
+}
+
+/* ───────── Chat refinement ───────── */
+
+/* ───────── Transition: video -> title card ─────────
+   "Hellfire becomes the Protocol". Driven by lib/intro-transition.js:
+   phaseArmed (last ~2s of video) -> phaseGather (the cut to black) -> phaseIgnite (title). */
+
+.phaseArmed .introVideo,
+.phaseGather .introVideo,
+.phaseIgnite .introVideo {
+  transform: scale(1.08);
+}
+
+/* A tightening vignette. */
+.tint {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(5, 8, 7, 0) 28%, rgba(5, 8, 7, 0.82) 100%);
+  transition: opacity 2s ease;
+}
+.phaseArmed .tint,
+.phaseGather .tint,
+.phaseIgnite .tint {
+  opacity: 1;
+}
+
+/* Embers carried across the cut to black. */
+.embers {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Cinema bars close in on the last shot and frame the title. */
+.letterbox {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.barTop,
+.barBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  transition: height 1.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.barTop { top: 0; }
+.barBottom { bottom: 0; }
+.phaseArmed .barTop,
+.phaseArmed .barBottom,
+.phaseGather .barTop,
+.phaseGather .barBottom,
+.phaseIgnite .barTop,
+.phaseIgnite .barBottom {
+  height: 9vh;
+}
+
+/* Ignition: flash, two shockwave rings and a light streak, all from screen centre. */
+.ignition {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 50%, rgba(224, 255, 242, 0.95) 0, rgba(111, 181, 154, 0.55) 18%, rgba(47, 122, 98, 0.18) 45%, transparent 70%);
+  animation: flashBang 0.8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+.ringA,
+.ringB {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+}
+.ringA {
+  border: 2px solid rgba(170, 236, 208, 0.95);
+  box-shadow: 0 0 30px rgba(111, 181, 154, 0.8), inset 0 0 30px rgba(111, 181, 154, 0.5);
+  animation: ringOut 1.3s cubic-bezier(0.12, 0.7, 0.2, 1) both;
+}
+.ringB {
+  border: 1px solid rgba(184, 146, 74, 0.85);
+  animation: ringOut 1.5s cubic-bezier(0.12, 0.7, 0.2, 1) 0.14s both;
+}
+.streak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(216, 255, 240, 0.9) 22%, #effff8 50%, rgba(216, 255, 240, 0.9) 78%, transparent);
+  box-shadow: 0 0 22px 4px rgba(111, 181, 154, 0.85), 0 0 80px 14px rgba(47, 122, 98, 0.5);
+  transform: translateY(-50%) scaleX(0);
+  animation: streakOut 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* The same line returns on exit, as the bars close over it. */
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  opacity: 0;
+  background: #effff8;
+  box-shadow: 0 0 26px 5px rgba(111, 181, 154, 0.9), 0 0 90px 16px rgba(47, 122, 98, 0.55);
+  transform: translateY(-50%) scaleX(0.2);
+}
+
+/* The title card: three rows so the title sits exactly on the streak. */
+.titleCard {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  padding: 0 1rem;
+  text-align: center;
+}
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 72rem);
+  aspect-ratio: 2.4;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(47, 122, 98, 0.4), rgba(14, 33, 26, 0) 65%);
+  opacity: 0;
+  animation: haloIn 1.6s ease-out 0.2s both, haloBreathe 6s ease-in-out 1.8s infinite;
+}
+.tcTop {
+  align-self: end;
+  padding-bottom: clamp(0.6rem, 2.4vh, 1.4rem);
+  position: relative;
+}
+.tcBottom {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(0.6rem, 2.4vh, 1.4rem);
+  position: relative;
+}
+.tcEyebrow {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--verdigris-soft);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+  animation: fadeIn 0.4s ease 0.1s both;
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 0.3em;
+  vertical-align: -0.12em;
+  background: var(--verdigris-soft);
+  animation: caretBlink 1s steps(1) infinite;
+}
+.tcTitle {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-impact);
+  font-size: clamp(2.6rem, 8vw, 7rem);
+  font-weight: 900;
+  letter-spacing: 0.045em;
+  line-height: 0.92;
+  color: var(--bone);
+  text-shadow: 5px 6px 0 rgba(28, 74, 59, 0.9), 0 0 0 rgba(0, 0, 0, 0), 0 0 45px rgba(47, 122, 98, 0.28);
+  animation: titleOpen 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.28s both;
+}
+.tcSub {
+  margin: 0 0 1.5rem;
+  color: var(--steel);
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  animation: riseIn 0.8s var(--ease-out) 1.25s both;
+}
+.tcCta {
+  position: relative;
+  padding: 0.9rem 1.6rem;
+  color: var(--ink);
+  background: var(--bone);
+  border: 1px solid var(--bone);
+  box-shadow: 5px 5px 0 var(--verdigris-deep);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: riseIn 0.8s var(--ease-out) 1.6s both;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.tcCta::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(111, 181, 154, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  animation: ctaPulse 2.6s ease-out 2.8s infinite;
+}
+.tcCta:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+
+/* Exit: the bars slam shut over the seam, the card dollies away, then the chat fades up. */
+.leavingCard {
+  opacity: 0;
+  transition: opacity 0.3s ease 0.62s;
+}
+.leavingCard .barTop,
+.leavingCard .barBottom {
+  height: 50.5vh;
+  transition: height 0.55s cubic-bezier(0.7, 0, 0.84, 0);
+}
+.leavingCard .titleCard {
+  animation: cardAway 0.5s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+}
+.leavingCard .seam {
+  animation: seamFlash 0.8s ease-out 0.4s both;
+}
+.leavingCard .embers {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Calm version: no bars, embers, push-in or flashes. The title simply fades in. */
+.reducedMotion .introVideo {
+  transform: none;
+  transition: none;
+}
+.reducedMotion .letterbox,
+.reducedMotion .embers,
+.reducedMotion .ignition,
+.reducedMotion .halo,
+.reducedMotion .tint {
+  display: none;
+}
+.reducedMotion .tcTitle,
+.reducedMotion .tcSub,
+.reducedMotion .tcCta,
+.reducedMotion .tcEyebrow {
+  animation: fadeIn 0.6s ease both;
+}
+.reducedMotion .tcCta::after,
+.reducedMotion .caret {
+  animation: none;
+  display: none;
+}
+.reducedMotion.leavingCard,
+.reducedMotion.leaving {
+  transition: opacity 0.2s ease;
+}
+.reducedMotion.leavingCard .titleCard {
+  animation: none;
+}
+
+@keyframes flashBang {
+  0% { opacity: 0; transform: scale(0.6); }
+  12% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes ringOut {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(9); }
+}
+@keyframes streakOut {
+  0% { opacity: 1; transform: translateY(-50%) scaleX(0); }
+  28% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+  55% { opacity: 1; transform: translateY(-50%) scaleX(1); height: 2px; }
+  100% { opacity: 0; transform: translateY(-50%) scaleX(1); height: 1px; }
+}
+@keyframes titleOpen {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.42em;
+    filter: blur(10px);
+    clip-path: inset(50% -80px 50% -80px);
+    text-shadow: -0.09em 0 0 rgba(196, 96, 79, 0.9), 0.09em 0 0 rgba(111, 181, 154, 0.9), 0 0 70px rgba(150, 240, 200, 0.8);
+  }
+  30% { opacity: 1; }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.045em;
+    filter: blur(0);
+    clip-path: inset(-60px -80px -60px -80px);
+    text-shadow: 5px 6px 0 rgba(28, 74, 59, 0.9), 0 0 0 rgba(0, 0, 0, 0), 0 0 45px rgba(47, 122, 98, 0.28);
+  }
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes haloIn {
+  from { opacity: 0; }
+  to { opacity: 0.55; }
+}
+@keyframes haloBreathe {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes ctaPulse {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.22, 1.5); }
+}
+@keyframes cardAway {
+  to { opacity: 0; transform: scale(1.1); filter: blur(6px); }
+}
+@keyframes seamFlash {
+  0% { opacity: 1; transform: translateY(-50%) scaleX(0.2); }
+  55% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+  100% { opacity: 0; transform: translateY(-50%) scaleX(1); }
+}
+
+@media (max-width: 600px) {
+  .tcEyebrow { font-size: 0.62rem; letter-spacing: 0.2em; }
+  .barTop, .barBottom { transition-duration: 1.2s; }
+}

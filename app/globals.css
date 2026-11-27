@@ -1,0 +1,84 @@
+/* THE DOOM PROTOCOL — design tokens and base styles.
+   Palette: charcoal and forest for the room, verdigris as the only light source,
+   brushed silver for metal, bone for paper and speech, antique gold for rare emphasis. */
+
+:root {
+  --ink: #090c0b;
+  --ink-2: #0f1513;
+  --stone: #151c19;
+  --forest: #0e211a;
+  --verdigris: #2f7a62;
+  --verdigris-deep: #1c4a3b;
+  --verdigris-soft: #6fb59a;
+  --steel: #b9c0bb;
+  --steel-dim: #8a948e;
+  --bone: #e8e3d3;
+  --gold: #b8924a;
+  --danger: #c4604f;
+  --line: rgba(185, 192, 187, 0.16);
+  --line-strong: rgba(185, 192, 187, 0.34);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-sans), "Arial Narrow", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--verdigris);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
